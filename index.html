@@ -1,0 +1,114 @@
+```html
+<html>
+<head>
+    <title>Detailed Parts List for Mach-Effect Test Setup</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            line-height: 1.6; 
+            margin: 20px; 
+            display: grid; 
+            grid-template-columns: 1fr minmax(300px, 800px) 1fr; 
+            grid-template-rows: auto 1fr auto; 
+            gap: 20px; 
+        }
+        main { grid-column: 2; }
+        .links { grid-column: 2; margin-top: 20px; }
+        h1, h2, h3, h4 { color: #333; }
+        table { border-collapse: collapse; width: 100%; margin-bottom: 20px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #f2f2f2; font-weight: bold; }
+        p { margin-bottom: 15px; }
+        ul { margin-bottom: 15px; list-style-type: disc; padding-left: 20px; }
+        li { margin-bottom: 10px; }
+
+        @media (max-width: 600px) {
+            body {
+                grid-template-columns: 1fr;
+                margin: 10px;
+                gap: 10px;
+            }
+            main, .links {
+                grid-column: 1;
+            }
+            h1 { font-size: 1.5em; }
+            h2 { font-size: 1.2em; }
+            table { font-size: 0.9em; }
+        }
+    </style>
+</head>
+<body>
+
+    <main>
+        <h1>Detailed Parts List for Mach-Effect Test Setup</h1>
+
+        <p>This detailed parts list is compiled for building and testing a Mach-effect (MEGA Drive) propulsion prototype, based on a 12-18 month SpaceX-style campaign. It covers core components for the test article, thrust measurement setup, drive electronics, sensors, and supporting infrastructure. Parts are tiered by phase and budget: Hobbyist (~$1-5K), Lab (~$10-50K), and SpaceX-Scale (~$100K+ with custom fabs). Specs include approximate costs (2026 USD), sources (e.g., Digi-Key, Thorlabs, Amazon), and rationale. Focus on commercial off-the-shelf (COTS) items to enable rapid iteration. Always prioritize artifact mitigation (e.g., thermal/EM shielding).</p>
+
+        <p>Notes: Costs are estimates; factor in shipping/taxes. For custom items, use SpaceX's in-house 3D printing/PCB fab. Safety: High-voltage (HV) components require interlocks; cryogenics need OSHA-compliant handling. Total Hobbyist Build: ~$2-5K; Full Lab: ~$20-40K.</p>
+
+        <h2>1. Piezoelectric Stack and Test Article Components</h2>
+        <p>The core device: A vibrating piezo stack bonded to a reaction mass, housed symmetrically to minimize artifacts.</p>
+        <table>
+            <tr><th>Part</th><th>Specs/Details</th><th>Source/Example</th><th>Cost (USD)</th><th>Rationale/Tier</th></tr>
+            <tr><td>Piezoelectric Stack Actuator</td><td>High-force (>100N), high-freq (>10kHz), capacitance 1-10µF, stroke 10-100µm. Lead-free KNN-based for 2026 models (higher strain 0.2%). Variants: 5-10 units for iteration.</td><td>PI Ceramic (PK4JQP2) or Thorlabs (PA44LEW); Digi-Key for bulk.</td><td>$200-500 ea.</td><td>Core oscillator for mass fluctuation. Hobbyist: 1 unit; Lab: 10+ for variants; SpaceX: Custom textured ceramics.</td></tr>
+            <tr><td>Reaction Mass</td><td>10-100g aluminum/tungsten block, graphene-enhanced for thermal conductivity. Dimensions: 20x20x10mm, polished for rigid bonding.</td><td>McMaster-Carr (aluminum blocks); Amazon for graphene sheets.</td><td>$20-100 ea.</td><td>Provides inertial asymmetry. Use epoxy (e.g., JB Weld) for bonding; test 5 materials to rule out flex artifacts.</td></tr>
+            <tr><td>Mechanical Housing</td><td>6061 aluminum, compact (under 200g total), symmetric design. 3D-printable in metal via SLS. Include sorbothane isolation pads.</td><td>Proto Labs for custom fab; FreeCAD for design.</td><td>$50-300 ea.</td><td>Minimizes flex/torque. Hobbyist: 3D print plastic prototype; Lab: Metal for stiffness; SpaceX: In-house CNC.</td></tr>
+            <tr><td>Bonding Epoxy/Clamp</td><td>High-stiffness epoxy (e.g., Loctite EA 9460), threadlock for fasteners. Variants: 3 types for thermal testing.</td><td>Amazon/Loctite official.</td><td>$10-30</td><td>Rigid bond prevents rattling artifacts. Test for thermal expansion coefficients.</td></tr>
+        </table>
+
+        <h2>2. Drive Electronics and Monitoring</h2>
+        <p>Precise control for frequency/phase; monitor to correlate power with thrust.</p>
+        <table>
+            <tr><th>Part</th><th>Specs/Details</th><th>Source/Example</th><th>Cost (USD)</th><th>Rationale/Tier</th></tr>
+            <tr><td>Function Generator</td><td>2-channel, phase-controllable, 1Hz-1MHz, <1° resolution, low THD <5%.</td><td>Rigol DG812 or Keysight 33500B; Digi-Key.</td><td>$300-800</td><td>Sweeps frequencies; dual-channel for phase reversal. Hobbyist: Basic; Lab: High-res for precision.</td></tr>
+            <tr><td>Power Amplifier</td><td>HV piezo driver, 0-200V, current monitoring shunt. E.g., Trek 601C equivalent.</td><td>Trek Inc. or Apex Microtechnology (PA90); Mouser.</td><td>$500-2K</td><td>Drives stack at full stroke. Include oscilloscope integration for real-time V/I.</td></tr>
+            <tr><td>Microcontroller for AI Phase Control</td><td>Raspberry Pi Pico with DACs; TensorFlow Lite for auto-optimization.</td><td>Raspberry Pi official; Adafruit for DAC add-ons.</td><td>$10-50</td><td>ML-assisted phase tuning. SpaceX: Integrate with Starship avionics code.</td></tr>
+            <tr><td>Current Shunt/Oscilloscope</td><td>Inline shunt resistor + 4-channel scope (e.g., 100MHz bandwidth).</td><td>Tektronix TBS1000 or PicoScope; Amazon.</td><td>$200-1K</td><td>Measures power input; correlates with thrust scaling.</td></tr>
+        </table>
+
+        <h2>3. Thrust Measurement and Environment Control</h2>
+        <p>Sensitive balance and vacuum to detect μN forces while rejecting artifacts.</p>
+        <table>
+            <tr><th>Part</th><th>Specs/Details</th><th>Source/Example</th><th>Cost (USD)</th><th>Rationale/Tier</th></tr>
+            <tr><td>Torsion Balance</td><td>Horizontal beam (carbon fiber), thin tungsten fiber suspension, counterweight. Resolution <0.1μN.</td><td>Custom via McMaster-Carr materials; DIY designs from arXiv papers.</td><td>$100-500</td><td>Core force sensor. Build 10 variants. Hobbyist: Basic; Lab: Add active damping.</td></tr>
+            <tr><td>Laser Interferometer/PSD Sensor</td><td>HeNe laser (632nm), position-sensitive detector for deflection tracking.</td><td>Thorlabs (HRS015B) or Newport; Digi-Key.</td><td>$300-800</td><td>Readout for balance. <0.1μN sensitivity.</td></tr>
+            <tr><td>SQUID Force Transducer</td><td>Superconducting quantum interference device, femto-N resolution, cryo-compatible.</td><td>Hypres or Magnicon; Specialized suppliers.</td><td>$5K-20K</td><td>Quantum sensor for EM immunity. Lab/SpaceX only; Hobbyist skip.</td></tr>
+            <tr><td>Vacuum Chamber/Pump</td><td>Desktop bell jar, turbopump for 10^-5-10^-6 Torr (e.g., Pfeiffer HiPace 80).</td><td>Pfeiffer Vacuum or Kurt J. Lesker; eBay for used.</td><td>$1K-5K</td><td>Eliminates air artifacts. Essential for all tiers.</td></tr>
+            <tr><td>Vibration Isolation Table</td><td>Optical breadboard with sorbothane mounts or active isolation.</td><td>Thorlabs or Newport; Amazon alternatives.</td><td>$200-2K</td><td>Counters seismic noise. SpaceX: Use Starbase facilities.</td></tr>
+        </table>
+
+        <h2>4. Sensors and Diagnostics for Artifact Hunting</h2>
+        <p>Multi-channel monitoring to correlate/falsify signals.</p>
+        <table>
+            <tr><th>Part</th><th>Specs/Details</th><th>Source/Example</th><th>Cost (USD)</th><th>Rationale/Tier</th></tr>
+            <tr><td>Thermal Camera/Sensors</td><td>High-speed IR camera (e.g., FLIR A615), thermocouples for gradients.</td><td>FLIR Systems; Digi-Key for K-type thermocouples.</td><td>$500-3K</td><td>Tracks heat propagation; rules out expansion artifacts.</td></tr>
+            <tr><td>Strain Gauges</td><td>Precision foil gauges on mounts, Wheatstone bridge readout.</td><td>Omega Engineering; Mouser.</td><td>$50-200</td><td>Detects flexing/torque. 10+ units for full coverage.</td></tr>
+            <tr><td>EM Field Probes</td><td>Broadband EMF meter, mu-metal shielding sheets.</td><td>Aaronia or Trifield; Amazon.</td><td>$100-500</td><td>Rules out Lorentz/EM coupling. Wrap cables/chamber.</td></tr>
+            <tr><td>Data Acquisition System</td><td>LabJack T7 or NI DAQ, multi-channel (thrust, V, temp, vibe) at 1kHz.</td><td>LabJack or National Instruments; Direct.</td><td>$300-1K</td><td>Logs telemetry; Python integration for ML analysis.</td></tr>
+            <tr><td>Accelerometers/IMUs</td><td>High-sens vibe sensors (e.g., ADXL345), for resonance detection.</td><td>Adafruit or SparkFun; Digi-Key.</td><td>$20-100</td><td>Monitors mechanical artifacts. Hobbyist starter.</td></tr>
+        </table>
+
+        <h2>5. Supporting Tools and Software</h2>
+        <p>For simulation, analysis, and safety.</p>
+        <table>
+            <tr><th>Part</th><th>Specs/Details</th><th>Source/Example</th><th>Cost (USD)</th><th>Rationale/Tier</th></tr>
+            <tr><td>Simulation Software</td><td>COMSOL Multiphysics or Ansys for FEA/thermal/EM sims.</td><td>COMSOL/Ansys licenses; FreeCAD open-source alt.</td><td>Free-$5K/yr</td><td>Digital twin for artifact prediction. SpaceX: Enterprise.</td></tr>
+            <tr><td>ML/Analysis Tools</td><td>Python (scipy, TensorFlow), Jupyter for Bayesian stats/ML filtering.</td><td>Open-source; Anaconda installer.</td><td>Free</td><td>Processes telemetry; artifact rejection.</td></tr>
+            <tr><td>Safety Gear</td><td>HV interlocks, eye protection (laser-rated), cryo gloves if using SQUIDs.</td><td>Amazon/Safety suppliers.</td><td>$50-200</td><td>OSHA compliance; arc/thermal protection.</td></tr>
+            <tr><td>Cables/Wiring</td><td>Ultra-flexible HV wires, slip rings for no-tug routing.</td><td>McMaster-Carr; Digi-Key.</td><td>$50-200</td><td>Prevents cable torque artifacts. Symmetric routing.</td></tr>
+        </table>
+
+        <p>Total Estimated Costs: Hobbyist (basic rig): $1.5-3K; Lab (full diagnostics): $10-25K; SpaceX-Scale (quantum sensors, parallels): $50-100K+. Procure in phases to gate spending. For custom fabs, leverage 3D printing/CNC. This list enables artifact-proof testing—start with metrology, iterate devices.</p>
+    </main>
+
+    <div class="links">
+        <h2>Additional Links</h2>
+        <ul>
+            <li><a href="https://geniusmensaeinstein-prog.github.io/Mega-Drive-2/">Web Link</a></li>
+            <li><a href="https://geniusmensaeinstein-prog.github.io/Mega-Drive-3/">Phone Link</a></li>
+        </ul>
+    </div>
+
+</body>
+</html>
+```
